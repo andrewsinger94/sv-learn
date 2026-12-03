@@ -2,12 +2,456 @@ import { Module } from '../types';
 
 export const modules: Module[] = [
   {
+    id: 'hdl-primer',
+    category: 'hdl_fundamentals',
+    title: '0. Digital Logic & Verilog Primer',
+    description: 'Learn to think in hardware. Master HDL concurrency, number representation, continuous assignments, and modular hierarchy from scratch.',
+    icon: 'hardware-chip-outline',
+    color: '#38BDF8',
+    lessons: [
+      {
+        id: 'thinking-in-hardware',
+        moduleId: 'hdl-primer',
+        title: 'Thinking in Hardware vs Software',
+        subtitle: 'Why an HDL describes physical circuits, not sequential CPU instructions',
+        durationMinutes: 8,
+        difficulty: 'Beginner',
+        sections: [
+          {
+            id: 'hdl-concept',
+            title: 'What is a Hardware Description Language (HDL)?',
+            explanation: `In standard programming languages (C++, Python, Java), a single CPU executes lines of code one after another (sequential execution).
+
+In an HDL like Verilog or SystemVerilog, you are describing physical electronic circuits built from logic gates and wires. Every module and statement you write exists simultaneously in silicon.
+
+- Concurrency: Multiple blocks of hardware run at the exact same physical instant in parallel.
+- Synthesis: The process where a compiler transforms your Verilog code into physical logic gates (AND, OR, NOT, Flip-Flops).
+- Simulation Time: Virtual time measured in nanoseconds (ns) or picoseconds (ps) using simulated clock ticks.`,
+            codeSnippet: `// In hardware, these two wires update at the EXACT SAME INSTANT:
+assign sum  = a ^ b;  // XOR gate
+assign cout = a & b;  // AND gate`,
+            codeCaption: 'Two continuous assignments representing parallel logic gates in silicon',
+            keyTakeaways: [
+              "Verilog code describes physical spatial hardware, not sequential CPU memory instructions.",
+              "All 'assign' statements and procedural blocks run in parallel at all times."
+            ]
+          },
+          {
+            id: 'number-literals',
+            title: 'Number Literals & Bit Vectors',
+            explanation: `Digital hardware operates on binary wires (0 and 1). Verilog specifies number literals using the format: <size_in_bits>'<base><value>
+
+Bases: 'b (binary), 'h (hexadecimal), 'd (decimal), 'o (octal).
+
+You can slice bit vectors using [MSB:LSB] and group signals using concatenation {a, b} or replication {N{bit}}.`,
+            codeSnippet: `// 4-bit binary literal (value 10)
+logic [3:0] bin_val = 4'b1010;
+
+// 8-bit hex literal (value 255)
+logic [7:0] hex_byte = 8'hFF;
+
+// Slicing: Extract the upper nibble (bits 7 to 4)
+logic [3:0] upper_nibble = hex_byte[7:4];
+
+// Concatenation: Glue two 4-bit signals into an 8-bit bus
+logic [7:0] full_byte = {upper_nibble, bin_val};
+
+// Replication: Repeat 1'b0 four times -> 4'b0000
+logic [3:0] clear_reg = {4{1'b0}};`,
+            codeCaption: 'Verilog literal notation, slicing, concatenation, and replication',
+            keyTakeaways: [
+              "Always specify explicit bit-widths (e.g. 8'hA5 rather than 'hA5) to prevent accidental truncation.",
+              "Concatenation {A, B} allows assembling packets, buses, and arithmetic operands."
+            ]
+          }
+        ],
+        summary: "HDLs model concurrent physical logic gates rather than sequential CPU steps. Literal format <width>'<base><value> ensures precise bit-width control in hardware.",
+        quickCheckQuestion: {
+          question: "What is the result of the concatenation expression: {2'b10, {2{1'b1}}} ?",
+          options: [
+            "4'b1011",
+            "4'b1000",
+            "4'b1110",
+            "4'b1010"
+          ],
+          correctIndex: 0,
+          explanation: "{2{1'b1}} replicates 1'b1 twice to create 2'b11. Concatenating with 2'b10 yields 4'b1011."
+        }
+      },
+      {
+        id: 'modules-and-hierarchy',
+        moduleId: 'hdl-primer',
+        title: 'Modules, Ports, & Hierarchy',
+        subtitle: 'Building complex chips out of modular hardware Lego bricks',
+        durationMinutes: 9,
+        difficulty: 'Beginner',
+        sections: [
+          {
+            id: 'module-def',
+            title: 'Module Declaration & Ports',
+            explanation: `A 'module' is the fundamental building block of digital design. It defines:
+1. Ports: Inputs (signals entering), Outputs (signals leaving), and Inouts (bidirectional pins).
+2. Internal Logic: Continuous assignments, registers, sub-module instances, and state machines.`,
+            codeSnippet: `// 1-bit Full Adder module
+module full_adder (
+  input  logic a,
+  input  logic b,
+  input  logic cin,
+  output logic sum,
+  output logic cout
+);
+  assign sum  = a ^ b ^ cin;
+  assign cout = (a & b) | (cin & (a ^ b));
+endmodule`,
+            codeCaption: 'Full adder module with explicit port directions',
+            keyTakeaways: [
+              "Modules encapsulate hardware functionality behind clean port interfaces.",
+              "Use ANSI-style port declarations (input/output inside port list) for clean readability."
+            ]
+          },
+          {
+            id: 'module-instantiation',
+            title: 'Instantiating Sub-Modules (Named Port Mapping)',
+            explanation: `To build larger systems (e.g., a 4-bit Ripple Carry Adder), you instantiate multiple sub-modules and connect them with internal wires.
+
+Always use named port connections: .module_port(local_signal) rather than positional ordering to prevent catastrophic wiring bugs.`,
+            codeSnippet: `module adder4 (
+  input  logic [3:0] a, b,
+  input  logic       cin,
+  output logic [3:0] sum,
+  output logic       cout
+);
+  // Internal carry wires between adder stages
+  logic c1, c2, c3;
+
+  // Named port instantiation: .port_name(wire_connected)
+  full_adder fa0 (.a(a[0]), .b(b[0]), .cin(cin), .sum(sum[0]), .cout(c1));
+  full_adder fa1 (.a(a[1]), .b(b[1]), .cin(c1),  .sum(sum[1]), .cout(c2));
+  full_adder fa2 (.a(a[2]), .b(b[2]), .cin(c2),  .sum(sum[2]), .cout(c3));
+  full_adder fa3 (.a(a[3]), .b(b[3]), .cin(c3),  .sum(sum[3]), .cout(cout));
+endmodule`,
+            codeCaption: '4-bit adder built by instantiating four 1-bit full adders',
+            keyTakeaways: [
+              "Named port mapping (.port(wire)) is mandatory in professional RTL design.",
+              "Internal logic wires transport signals between hierarchical module instances."
+            ]
+          }
+        ],
+        summary: "Modules are the reusable building blocks of digital chips. Connecting sub-modules via named port mapping creates hierarchical, scalable hardware.",
+        quickCheckQuestion: {
+          question: "Why is named port mapping (.port_name(net)) preferred over positional mapping?",
+          options: [
+            "It runs faster during logic synthesis",
+            "It prevents silent wiring errors when port order changes or is misunderstood",
+            "It is required by the Verilog compiler",
+            "It reduces the gate count of the design"
+          ],
+          correctIndex: 1,
+          explanation: "Named port mapping explicitly binds signals to ports by name, making it immune to port ordering mistakes."
+        }
+      },
+      {
+        id: 'combinational-logic-assign',
+        moduleId: 'hdl-primer',
+        title: 'Combinational Logic & Continuous Assignment',
+        subtitle: 'Designing multiplexers, decoders, ALUs, and bitwise circuits',
+        durationMinutes: 9,
+        difficulty: 'Beginner',
+        sections: [
+          {
+            id: 'continuous-assign',
+            title: 'The assign Statement',
+            explanation: `Combinational logic outputs depend SOLELY on their current inputs (no memory or clock).
+
+The 'assign' keyword drives a wire continuously. Whenever any input signal on the right-hand side changes, the output wire updates immediately after gate propagation delay.`,
+            codeSnippet: `module alu_comb (
+  input  logic [3:0] a, b,
+  input  logic [1:0] op,
+  output logic [3:0] result,
+  output logic       is_zero
+);
+  // Conditional ternary multiplexer
+  assign result = (op == 2'b00) ? (a + b) :
+                  (op == 2'b01) ? (a - b) :
+                  (op == 2'b10) ? (a & b) : (a ^ b);
+
+  // Reduction operator: NOR of all bits in result
+  assign is_zero = ~(|result); // 1 if all bits of result are 0
+endmodule`,
+            codeCaption: 'Combinational ALU with conditional operator and reduction NOR',
+            keyTakeaways: [
+              "Combinational circuits have no memory; changes on inputs propagate immediately to outputs.",
+              "Use the ternary operator (cond ? val1 : val2) for clean, synthesizable multiplexers.",
+              "Reduction operators (&bus, |bus, ^bus) fold an entire vector into a single bit."
+            ]
+          }
+        ],
+        summary: "Continuous assignments model pure combinational logic gates where output nets instantly reflect input changes without clocking.",
+        quickCheckQuestion: {
+          question: "What is the value of the unary reduction OR operation: |(4'b0010) ?",
+          options: ["1'b0", "1'b1", "4'b0010", "4'b1111"],
+          correctIndex: 1,
+          explanation: "The reduction OR (|) computes 0 | 0 | 1 | 0, which evaluates to single-bit 1'b1."
+        }
+      }
+    ]
+  },
+  {
+    id: 'verilog-sequential-core',
+    category: 'verilog_core',
+    title: '1. Sequential Logic & Verilog Core',
+    description: 'Master clock edges, flip-flops, blocking vs non-blocking assignments, FSMs, and parameterized hardware.',
+    icon: 'timer-outline',
+    color: '#06B6D4',
+    lessons: [
+      {
+        id: 'flip-flops-and-clocks',
+        moduleId: 'verilog-sequential-core',
+        title: 'Flip-Flops, Clocks, & Resets',
+        subtitle: 'Storing state across clock cycles with D flip-flops',
+        durationMinutes: 10,
+        difficulty: 'Beginner',
+        sections: [
+          {
+            id: 'd-flip-flop',
+            title: 'D Flip-Flop & Edge Triggering',
+            explanation: `Sequential logic has memory. A D Flip-Flop samples its input data 'D' on the rising edge of the clock (posedge clk) and holds that value at output 'Q' until the next clock tick.
+
+Resets ensure the chip starts in a known, safe state at power-up:
+- Asynchronous Reset: Forces output immediately, regardless of clock state (most common in ASIC/SoCs).
+- Synchronous Reset: Only resets on the rising edge of the clock.`,
+            codeSnippet: `module d_flip_flop (
+  input  logic clk,
+  input  logic rst_n, // active-low reset
+  input  logic d,
+  output logic q
+);
+  // Asynchronous active-low reset
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      q <= 1'b0; // Reset state
+    end else begin
+      q <= d;    // Sample D on clock edge
+    end
+  end
+endmodule`,
+            codeCaption: 'Standard D Flip-Flop with asynchronous active-low reset',
+            timingDiagram: {
+              clock: ['T0', 'T1', 'T2', 'T3', 'T4'],
+              signals: [
+                { name: 'clk',   values: [0, 1, 0, 1, 0] },
+                { name: 'rst_n', values: [0, 1, 1, 1, 1] },
+                { name: 'd',     values: [0, 1, 1, 0, 0] },
+                { name: 'q',     values: [0, 0, 0, 1, 1] }
+              ],
+              annotation: 'At T0 rst_n=0 -> q=0. At T1 clk rises -> q samples d=1. At T3 clk rises -> q samples d=0.'
+            },
+            keyTakeaways: [
+              "Clocked logic only samples values at the precise moment of 'posedge clk'.",
+              "Active-low reset ('rst_n') is the industry standard naming convention in ASIC/FPGA."
+            ]
+          }
+        ],
+        summary: "Flip-flops store digital state on clock edges. Resets initialize state at startup, enabling synchronized multi-cycle operations.",
+        quickCheckQuestion: {
+          question: "When does an asynchronous active-low reset (!rst_n) take effect?",
+          options: [
+            "Only on the next rising clock edge",
+            "Immediately at the exact moment rst_n goes low, without waiting for a clock edge",
+            "Only after simulation time advances 10ns",
+            "Only on the falling edge of the clock"
+          ],
+          correctIndex: 1,
+          explanation: "Because 'negedge rst_n' is in the sensitivity list, the reset triggers immediately without waiting for a clock tick."
+        }
+      },
+      {
+        id: 'blocking-vs-nonblocking',
+        moduleId: 'verilog-sequential-core',
+        title: 'The Golden Rule: Blocking (=) vs Non-Blocking (<=)',
+        subtitle: 'Preventing race conditions and understanding delta-cycle scheduling',
+        durationMinutes: 11,
+        difficulty: 'Intermediate',
+        sections: [
+          {
+            id: 'blocking-rule',
+            title: 'Blocking (=) vs Non-Blocking (<=) Intuition',
+            explanation: `This is the #1 source of bugs for engineers learning Verilog:
+
+1. Blocking (=): Evaluates and updates the variable IMMEDIATELY, blocking the next line until done. Used ONLY for combinational logic.
+2. Non-Blocking (<=): Evaluates all right-hand sides first at the clock edge, then updates all left-hand sides simultaneously at the end of the delta step. Used ALWAYS for sequential/clocked logic.
+
+If you use '=' in a clocked block, you accidentally create a shift register or a simulation race condition!`,
+            codeSnippet: `// ❌ WRONG: Blocking assignments in clocked logic (Race Condition / Shift Register bug)
+always_ff @(posedge clk) begin
+  a = in_val;
+  b = a; // 'b' immediately gets new 'in_val' instead of old 'a'!
+end
+
+// ✅ CORRECT: Non-blocking assignments for parallel register transfer
+always_ff @(posedge clk) begin
+  a <= in_val;
+  b <= a; // 'b' gets previous value of 'a' before clock tick!
+end`,
+            codeCaption: 'Comparison of blocking vs non-blocking assignments in sequential logic',
+            keyTakeaways: [
+              "THE GOLDEN RULE: Use '<=' for all sequential/clocked blocks (always_ff).",
+              "THE GOLDEN RULE: Use '=' for all combinational blocks (always_comb / assign).",
+              "Never mix '=' and '<=' in the same procedural block."
+            ]
+          }
+        ],
+        summary: "Non-blocking assignments (<=) schedule simultaneous register updates across clock edges, preventing simulation races and accurately modeling physical flip-flops.",
+        quickCheckQuestion: {
+          question: "Which assignment operator should ALWAYS be used inside clocked sequential blocks (always_ff)?",
+          options: [
+            "Blocking assignment: =",
+            "Non-blocking assignment: <=",
+            "Force assignment: force",
+            "Pointer assignment: ->"
+          ],
+          correctIndex: 1,
+          explanation: "Non-blocking assignments (<=) correctly model parallel physical flip-flop clock updates."
+        }
+      },
+      {
+        id: 'finite-state-machines',
+        moduleId: 'verilog-sequential-core',
+        title: 'Finite State Machines (FSM) Design',
+        subtitle: 'Moore vs Mealy machines and the industry-standard 2-process template',
+        durationMinutes: 12,
+        difficulty: 'Intermediate',
+        sections: [
+          {
+            id: 'fsm-architecture',
+            title: '2-Process FSM Architecture',
+            explanation: `Every digital controller is an FSM. The standard design pattern splits the FSM into two clean blocks:
+1. Sequential State Register (always_ff): Advances current_state <= next_state on clock ticks.
+2. Combinational Next-State & Output Logic (always_comb): Computes next_state and control outputs based on current_state and inputs.`,
+            codeSnippet: `typedef enum logic [1:0] {
+  IDLE  = 2'b00,
+  READ  = 2'b01,
+  WRITE = 2'b10,
+  DONE  = 2'b11
+} state_e;
+
+state_e state_reg, state_next;
+
+// Process 1: State Register (Sequential)
+always_ff @(posedge clk or negedge rst_n) begin
+  if (!rst_n) state_reg <= IDLE;
+  else        state_reg <= state_next;
+end
+
+// Process 2: Next-State Logic (Combinational)
+always_comb begin
+  state_next = state_reg; // Default: stay in current state
+  case (state_reg)
+    IDLE:  if (req_start) state_next = READ;
+    READ:  if (data_rdy)  state_next = WRITE;
+    WRITE: if (tx_done)   state_next = DONE;
+    DONE:                 state_next = IDLE;
+    default:              state_next = IDLE;
+  endcase
+end`,
+            codeCaption: 'Standard 2-process FSM template with SystemVerilog enums',
+            keyTakeaways: [
+              "Separating sequential state registers from combinational transition logic prevents latch bugs.",
+              "Always provide a 'default' case in state machine decoders to recover from single-event upsets (SEUs)."
+            ]
+          }
+        ],
+        summary: "Finite State Machines control chip sequencing. The 2-process architecture cleanly isolates sequential state flip-flops from combinational transition decoders.",
+        quickCheckQuestion: {
+          question: "What is a Moore state machine versus a Mealy state machine?",
+          options: [
+            "Moore outputs depend only on the current state; Mealy outputs depend on current state AND inputs",
+            "Moore machines have no clock; Mealy machines do",
+            "Moore machines can only have 2 states; Mealy machines have infinite states",
+            "Moore machines use blocking assignments; Mealy machines use non-blocking"
+          ],
+          correctIndex: 0,
+          explanation: "In a Moore FSM, outputs depend strictly on state registers. In a Mealy FSM, outputs depend on both state and instantaneous input signals."
+        }
+      },
+      {
+        id: 'classic-testbench-basics',
+        moduleId: 'verilog-sequential-core',
+        title: 'Classic Testbench & Simulation from Scratch',
+        subtitle: 'Driving stimulus, generating clocks, and checking DUT outputs',
+        durationMinutes: 10,
+        difficulty: 'Beginner',
+        sections: [
+          {
+            id: 'testbench-structure',
+            title: 'How a Testbench Works',
+            explanation: `A testbench is a top-level module with NO input/output ports. It instantiates the Device Under Test (DUT), generates clock and reset waveforms, applies stimulus, and inspects the response.
+
+Key Testbench Constructs:
+- initial begin ... end: Runs once at time zero for simulation stimulus.
+- #N: Advances simulation time by N time units (e.g. #10 is 10ns delay).
+- $display / $monitor: Prints console logs with formatting.
+- $finish: Terminates the simulation.`,
+            codeSnippet: `\`timescale 1ns/1ps
+
+module tb_counter;
+  // Testbench signals
+  logic clk = 0;
+  logic rst_n;
+  logic [3:0] count;
+
+  // 1. Clock Generator: 100MHz clock (10ns period -> toggles every 5ns)
+  always #5 clk = ~clk;
+
+  // 2. Instantiate DUT
+  counter dut (
+    .clk   (clk),
+    .rst_n (rst_n),
+    .count (count)
+  );
+
+  // 3. Stimulus Process
+  initial begin
+    $display("[%0t] Starting Counter Testbench...", $time);
+    rst_n = 0; // Assert reset
+    #15;       // Hold reset for 15ns
+    rst_n = 1; // Release reset
+    $display("[%0t] Reset released, counting...", $time);
+
+    #100;      // Let counter run for 100ns
+    $display("[%0t] Final Count = %0d", $time, count);
+    $finish;   // Stop simulation
+  end
+endmodule`,
+            codeCaption: 'Complete self-contained Verilog testbench with clock generator and stimulus',
+            keyTakeaways: [
+              "A testbench has no external I/O ports; it wraps the DUT inside virtual simulation space.",
+              "Use 'always #5 clk = ~clk;' to build a continuous simulation clock generator."
+            ]
+          }
+        ],
+        summary: "Testbenches wrap hardware modules with virtual clocks, resets, and stimulus vectors, inspecting results using system tasks and timing delays.",
+        quickCheckQuestion: {
+          question: "What is the purpose of an 'initial' block in a Verilog testbench?",
+          options: [
+            "It runs continuously on every clock edge",
+            "It executes procedural code once starting at time 0 to apply simulation stimulus",
+            "It synthesizes into physical logic gates on FPGA",
+            "It allocates memory on the heap"
+          ],
+          correctIndex: 1,
+          explanation: "An initial block executes once at time 0, making it the primary vehicle for procedural testbench stimulus and control."
+        }
+      }
+    ]
+  },
+  {
     id: 'sv-foundations',
     category: 'foundations',
-    title: '1. Foundations & Data Types',
+    title: '2. SystemVerilog Data Types',
     description: 'Master 2-state vs 4-state types, packed/unpacked arrays, dynamic arrays, queues, and user-defined types.',
-    icon: 'cpu',
-    color: '#06B6D4',
+    icon: 'layers-outline',
+    color: '#10B981',
     lessons: [
       {
         id: 'data-types-logic',
@@ -157,10 +601,10 @@ end`,
   {
     id: 'sv-rtl-modeling',
     category: 'rtl_modeling',
-    title: '2. RTL Design & Modeling',
+    title: '3. SystemVerilog RTL Modeling',
     description: 'always_comb, always_ff, always_latch, unique/priority case, and SystemVerilog Interfaces.',
-    icon: 'layers',
-    color: '#10B981',
+    icon: 'grid-outline',
+    color: '#8B5CF6',
     lessons: [
       {
         id: 'specialized-always-blocks',
@@ -288,10 +732,10 @@ endmodule`,
   {
     id: 'sv-oop-verification',
     category: 'oop_verification',
-    title: '3. OOP for Verification',
+    title: '4. OOP for Verification',
     description: 'Classes, Objects, Handles, Inheritance, Polymorphism, Virtual Methods, and Casting.',
-    icon: 'box',
-    color: '#8B5CF6',
+    icon: 'cube-outline',
+    color: '#EC4899',
     lessons: [
       {
         id: 'classes-and-handles',
@@ -411,9 +855,9 @@ end`,
   {
     id: 'sv-constrained-random',
     category: 'constrained_random',
-    title: '4. Constrained Randomization',
+    title: '5. Constrained Randomization',
     description: 'rand, randc, constraint blocks, distributions, implication, solve...before, and randomize() methods.',
-    icon: 'shuffle',
+    icon: 'shuffle-outline',
     color: '#F59E0B',
     lessons: [
       {
@@ -481,9 +925,9 @@ end`,
   {
     id: 'sv-assertions-sva',
     category: 'assertions_sva',
-    title: '5. SVA (SystemVerilog Assertions)',
+    title: '6. SVA (SystemVerilog Assertions)',
     description: 'Immediate vs Concurrent Assertions, Sequences, Properties, and Implication (|-> vs |=>).',
-    icon: 'check-circle',
+    icon: 'checkmark-circle-outline',
     color: '#EF4444',
     lessons: [
       {
@@ -545,9 +989,9 @@ a_req_ack: assert property (p_req_ack)
   {
     id: 'sv-uvm-basics',
     category: 'uvm_basics',
-    title: '6. UVM Architecture Fundamentals',
+    title: '7. UVM Architecture Fundamentals',
     description: 'Universal Verification Methodology component hierarchy, Phasing, ConfigDB, and TLM.',
-    icon: 'activity',
+    icon: 'pulse-outline',
     color: '#3B82F6',
     lessons: [
       {

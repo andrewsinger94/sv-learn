@@ -2,9 +2,69 @@ import { QuizQuestion } from '../types';
 
 export const quizQuestions: QuizQuestion[] = [
   {
+    id: 'qv-1',
+    topicId: 'hdl-primer',
+    topicTitle: 'Digital Logic & Verilog Primer',
+    difficulty: 'Beginner',
+    question: 'How does code execution in an HDL differ fundamentally from software languages like C++ or Python?',
+    options: [
+      'HDLs run line-by-line on a fast CPU',
+      'HDL blocks represent physical gates and wires operating concurrently in silicon',
+      'HDLs compile into bytecode for a virtual machine',
+      'HDLs can only execute one calculation per clock cycle'
+    ],
+    correctIndex: 1,
+    explanation: 'Hardware Description Languages describe physical spatial circuits where all continuous assignments and blocks execute concurrently in parallel.'
+  },
+  {
+    id: 'qv-2',
+    topicId: 'hdl-primer',
+    topicTitle: 'Digital Logic & Verilog Primer',
+    difficulty: 'Beginner',
+    question: 'What is the binary value of the literal: 8\'hA5 ?',
+    options: [
+      '8\'b10100101',
+      '8\'b10101010',
+      '8\'b11110000',
+      '8\'b01011010'
+    ],
+    correctIndex: 0,
+    explanation: 'Hex digit A = 1010 (binary) and 5 = 0101 (binary), producing 8\'b10100101.'
+  },
+  {
+    id: 'qv-3',
+    topicId: 'verilog-sequential-core',
+    topicTitle: 'Sequential Logic & Verilog Core',
+    difficulty: 'Intermediate',
+    question: 'Why must non-blocking assignments (<=) be used inside sequential clocked blocks (always_ff)?',
+    options: [
+      'They prevent simulation race conditions by scheduling parallel register updates across the delta step',
+      'They make logic synthesis faster',
+      'They are required to define floating-point numbers',
+      'They prevent modules from using clocks'
+    ],
+    correctIndex: 0,
+    explanation: 'Non-blocking assignments evaluate all right-hand sides before updating registers, modeling simultaneous clock edge updates in physical flip-flops.'
+  },
+  {
+    id: 'qv-4',
+    topicId: 'verilog-sequential-core',
+    topicTitle: 'Sequential Logic & Verilog Core',
+    difficulty: 'Intermediate',
+    question: 'In the classic 2-process FSM template, what is separated into the two distinct blocks?',
+    options: [
+      'Input buffer vs output buffer',
+      'Sequential state flip-flop registers vs combinational next-state/output transition logic',
+      'C++ DPI calls vs Verilog tasks',
+      'High-voltage transistors vs low-voltage transistors'
+    ],
+    correctIndex: 1,
+    explanation: 'Separating the sequential state register (always_ff) from the combinational next-state decoder (always_comb) ensures clean, latch-free FSM synthesis.'
+  },
+  {
     id: 'q1',
     topicId: 'sv-foundations',
-    topicTitle: 'Foundations & Data Types',
+    topicTitle: 'SystemVerilog Data Types',
     difficulty: 'Beginner',
     question: 'What is the bit-width of a variable declared as: logic [3:0][7:0] bus_data; ?',
     codeSnippet: `logic [3:0][7:0] bus_data;`,
@@ -20,7 +80,7 @@ export const quizQuestions: QuizQuestion[] = [
   {
     id: 'q2',
     topicId: 'sv-foundations',
-    topicTitle: 'Foundations & Data Types',
+    topicTitle: 'SystemVerilog Data Types',
     difficulty: 'Beginner',
     question: 'Which method returns the total number of bits in any packed or unpacked SystemVerilog variable/struct?',
     codeSnippet: `typedef struct packed { logic [7:0] a, b; } pair_t;\npair_t p;\n// What returns 16?`,

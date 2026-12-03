@@ -1,4 +1,6 @@
 export type ModuleCategory =
+  | 'hdl_fundamentals'
+  | 'verilog_core'
   | 'foundations'
   | 'rtl_modeling'
   | 'oop_verification'

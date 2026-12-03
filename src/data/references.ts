@@ -2,6 +2,42 @@ import { ReferenceItem } from '../types';
 
 export const referenceItems: ReferenceItem[] = [
   {
+    id: 'ref-module',
+    category: 'Keywords',
+    name: 'module / endmodule',
+    syntax: 'module name (input logic in, output logic out); ... endmodule',
+    description: 'Fundamental building block of digital hardware. Encapsulates ports, internal nets, registers, and sub-instances.',
+    example: 'module inverter (\n  input  logic a,\n  output logic y\n);\n  assign y = ~a;\nendmodule',
+    standard: 'IEEE 1800-2017'
+  },
+  {
+    id: 'ref-assign',
+    category: 'Keywords',
+    name: 'assign',
+    syntax: 'assign net_name = expression;',
+    description: 'Continuous assignment for combinational logic. Output immediately reflects changes on input nets.',
+    example: 'assign sum = a ^ b;\nassign cout = a & b;',
+    standard: 'IEEE 1800-2017'
+  },
+  {
+    id: 'ref-nonblocking',
+    category: 'Operators',
+    name: '<= (Non-Blocking Assignment)',
+    syntax: 'reg_name <= expression;',
+    description: 'Evaluates RHS at clock edge and schedules simultaneous update at end of delta cycle. Always use for sequential clocked logic.',
+    example: 'always_ff @(posedge clk) begin\n  q <= d;\nend',
+    standard: 'IEEE 1800-2017'
+  },
+  {
+    id: 'ref-concat',
+    category: 'Operators',
+    name: '{a, b} (Concatenation / Replication)',
+    syntax: '{sig_a, sig_b} or {N{sig}}',
+    description: 'Combines multiple bit vectors into a single contiguous vector or replicates bits N times.',
+    example: 'logic [7:0] bus = {nibble_hi, nibble_lo};\nlogic [3:0] zeros = {4{1\'b0}};',
+    standard: 'IEEE 1800-2017'
+  },
+  {
     id: 'ref-logic',
     category: 'Datatypes',
     name: 'logic',

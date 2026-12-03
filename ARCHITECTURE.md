@@ -2,7 +2,7 @@
 
 ## 1. Mission & Pedagogical Philosophy
 
-**SV Learn** is an offline-first iOS learning platform built with React Native (Expo SDK 58) and TypeScript. Its primary mission is to provide hardware design and verification engineers with a **bumper-to-bumper, interactive mastery curriculum for SystemVerilog (IEEE 1800-2017) and UVM (Universal Verification Methodology 1.2)**.
+**SV Learn** is an offline-first iOS learning platform built with React Native (Expo SDK 58) and TypeScript. Its primary mission is to provide hardware design and verification engineers — including complete beginners with no prior HDL background — with a **bumper-to-bumper, interactive mastery curriculum starting from ground-zero digital logic and Verilog fundamentals all the way through advanced SystemVerilog (IEEE 1800-2017) and UVM 1.2**.
 
 ### Core Pedagogical Principles
 1. **Syntax + Hardware Intuition**: Every construct explains both the *syntax* and the underlying *hardware/simulation engine mechanism* (e.g., event scheduler regions, 2-state vs 4-state memory footprint, preponed sampling in assertions).
