@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "SV Learn",
+    "slug": "sv-learn",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.svlearn.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A"
+      },
+      "package": "com.svlearn.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9d116cbf-4a4a-41a4-8741-99bc1798efa8"
+      }
+    },
+    "owner": "andrewsinger94"
+  }
+}
