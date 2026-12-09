@@ -359,19 +359,91 @@ end`,
               "Separating sequential state registers from combinational transition logic prevents latch bugs.",
               "Always provide a 'default' case in state machine decoders to recover from single-event upsets (SEUs)."
             ]
+          },
+          {
+            id: 'fsm-moore-vs-mealy',
+            title: 'Moore vs Mealy: Where Does the Output Come From?',
+            explanation: `Both machines use the same state register and next-state logic. The ONLY difference is how the outputs are computed:
+
+- Moore machine: outputs are a function of the CURRENT STATE ONLY. Output = f(state). Outputs change only after a clock edge (when the state changes), so they are glitch-free and registered-friendly, but the reaction to an input takes an extra clock cycle.
+- Mealy machine: outputs are a function of the CURRENT STATE AND THE CURRENT INPUTS. Output = f(state, input). Outputs can react in the same cycle the input changes, usually with fewer states, but they can glitch if the inputs glitch and they create a combinational path from input to output.
+
+In code: Moore and Mealy have an identical always_ff state register. Only the output logic differs - Moore's output block never references an input; Mealy's output block does.
+
+Example: a rising-edge detector that pulses 'pulse' for one cycle when 'sig' goes from 0 to 1.`,
+            codeSnippet: `// ---------- MOORE: output depends on state only ----------
+typedef enum logic [1:0] { M_LOW, M_RISE, M_HIGH } moore_e;
+moore_e m_state, m_next;
+
+always_ff @(posedge clk or negedge rst_n)
+  if (!rst_n) m_state <= M_LOW;
+  else        m_state <= m_next;
+
+always_comb begin                       // next-state logic
+  m_next = m_state;
+  case (m_state)
+    M_LOW:  if (sig)  m_next = M_RISE;
+    M_RISE: m_next = sig ? M_HIGH : M_LOW;
+    M_HIGH: if (!sig) m_next = M_LOW;
+    default:          m_next = M_LOW;
+  endcase
+end
+
+assign pulse_moore = (m_state == M_RISE); // state ONLY -> 3 states needed`,
+            codeCaption: 'Moore edge detector: the output block looks at the state register and nothing else',
+            keyTakeaways: [
+              "Moore: output = f(state). The output logic never references an input signal.",
+              "A Moore machine often needs more states, because 'I just saw a rising edge' must itself be a state.",
+              "Moore outputs update one clock after the input event."
+            ]
+          },
+          {
+            id: 'fsm-mealy-impl',
+            title: 'Mealy Implementation & Side-by-Side Timing',
+            explanation: `The Mealy version of the same detector needs only two states, because the output can look directly at the input 'sig' while in the LOW state. Compare the timing: the Mealy pulse appears in the SAME cycle that 'sig' rises; the Moore pulse appears one cycle later.`,
+            codeSnippet: `// ---------- MEALY: output depends on state AND input ----------
+typedef enum logic { L_LOW, L_HIGH } mealy_e;
+mealy_e l_state, l_next;
+
+always_ff @(posedge clk or negedge rst_n)   // identical register
+  if (!rst_n) l_state <= L_LOW;
+  else        l_state <= l_next;
+
+always_comb begin                       // next-state logic
+  l_next = sig ? L_HIGH : L_LOW;
+end
+
+// Output uses state AND the input 'sig'
+assign pulse_mealy = (l_state == L_LOW) && sig;`,
+            codeCaption: 'Mealy edge detector: the output expression includes the input sig',
+            timingDiagram: {
+              clock: ['C0', 'C1', 'C2', 'C3', 'C4', 'C5'],
+              signals: [
+                { name: 'sig',   values: [0, 0, 1, 1, 1, 0] },
+                { name: 'mealy', values: [0, 0, 1, 0, 0, 0] },
+                { name: 'moore', values: [0, 0, 0, 1, 0, 0] }
+              ],
+              annotation: 'Each column is one clock cycle. sig rises in C2. The Mealy output pulses in C2 (same cycle, driven by state+input). The Moore output pulses in C3 (after the state register moves to M_RISE).'
+            },
+            keyTakeaways: [
+              "Mealy: output = f(state, input). The output expression includes an input signal.",
+              "Mealy reacts a cycle sooner and often uses fewer states, but input glitches pass straight through to the output.",
+              "Choose Moore when you need clean, registered-style outputs; choose Mealy when you need minimum latency.",
+              "Only the output logic differs - the always_ff state register is identical in both styles."
+            ]
           }
         ],
-        summary: "Finite State Machines control chip sequencing. The 2-process architecture cleanly isolates sequential state flip-flops from combinational transition decoders.",
+        summary: "Finite State Machines control chip sequencing. The 2-process architecture isolates the sequential state register from the combinational logic. Moore outputs depend only on state (cleaner, one cycle later); Mealy outputs depend on state and inputs (faster, fewer states, glitch-prone).",
         quickCheckQuestion: {
-          question: "What is a Moore state machine versus a Mealy state machine?",
+          question: "Which line is a MEALY output (not Moore)?",
           options: [
-            "Moore outputs depend only on the current state; Mealy outputs depend on current state AND inputs",
-            "Moore machines have no clock; Mealy machines do",
-            "Moore machines can only have 2 states; Mealy machines have infinite states",
-            "Moore machines use blocking assignments; Mealy machines use non-blocking"
+            "assign pulse = (state == M_RISE);",
+            "assign pulse = (state == L_LOW) && sig;",
+            "assign busy = (state != IDLE);",
+            "assign done = (state == DONE);"
           ],
-          correctIndex: 0,
-          explanation: "In a Moore FSM, outputs depend strictly on state registers. In a Mealy FSM, outputs depend on both state and instantaneous input signals."
+          correctIndex: 1,
+          explanation: "A Mealy output depends on the current state AND an input (sig). The other options use only the state register, so they are Moore outputs."
         }
       },
       {
