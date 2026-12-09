@@ -62,6 +62,21 @@ export const quizQuestions: QuizQuestion[] = [
     explanation: 'Separating the sequential state register (always_ff) from the combinational next-state decoder (always_comb) ensures clean, latch-free FSM synthesis.'
   },
   {
+    id: 'qv-5',
+    topicId: 'verilog-sequential-core',
+    topicTitle: 'Sequential Logic & Verilog Core',
+    difficulty: 'Intermediate',
+    question: 'A rising-edge detector is built twice (Moore and Mealy). Which statement is true?',
+    options: [
+      'The Moore pulse appears in the same cycle the input rises; the Mealy pulse appears one cycle later',
+      'The Mealy pulse appears in the same cycle the input rises; the Moore pulse appears one cycle later',
+      'Both pulses always appear in the same cycle',
+      'Moore machines have no state register'
+    ],
+    correctIndex: 1,
+    explanation: 'Mealy outputs depend on state and the current input, so they react immediately. Moore outputs depend only on state, which updates on the next clock edge.'
+  },
+  {
     id: 'q1',
     topicId: 'sv-foundations',
     topicTitle: 'SystemVerilog Data Types',

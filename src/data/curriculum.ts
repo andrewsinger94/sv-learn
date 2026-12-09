@@ -237,14 +237,14 @@ Resets ensure the chip starts in a known, safe state at power-up:
 endmodule`,
             codeCaption: 'Standard D Flip-Flop with asynchronous active-low reset',
             timingDiagram: {
-              clock: ['T0', 'T1', 'T2', 'T3', 'T4'],
+              clock: ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
               signals: [
-                { name: 'clk',   values: [0, 1, 0, 1, 0] },
-                { name: 'rst_n', values: [0, 1, 1, 1, 1] },
-                { name: 'd',     values: [0, 1, 1, 0, 0] },
-                { name: 'q',     values: [0, 0, 0, 1, 1] }
+                { name: 'clk',   values: [0, 1, 0, 1, 0, 1, 0, 1] },
+                { name: 'rst_n', values: [0, 0, 1, 1, 1, 1, 1, 1] },
+                { name: 'd',     values: [1, 1, 1, 1, 0, 0, 1, 1] },
+                { name: 'q',     values: [0, 0, 0, 1, 1, 0, 0, 1] }
               ],
-              annotation: 'At T0 rst_n=0 -> q=0. At T1 clk rises -> q samples d=1. At T3 clk rises -> q samples d=0.'
+              annotation: 'Rising edges are at T1, T3, T5, T7 (d is stable around each edge). T1: rst_n=0 so q stays 0 even though d=1. T3: edge samples d=1 -> q=1. T5: edge samples d=0 -> q=0. T7: edge samples d=1 -> q=1. Between edges q holds its value, even when d changes (T4, T6).'
             },
             keyTakeaways: [
               "Clocked logic only samples values at the precise moment of 'posedge clk'.",
