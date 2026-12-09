@@ -50,6 +50,52 @@ export interface Module {
   lessons: Lesson[];
 }
 
+export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
+
+interface ExerciseBase {
+  id: string;
+  moduleId: string;
+  difficulty: Difficulty;
+  explanation: string;
+}
+
+export interface McqExercise extends ExerciseBase {
+  type: 'mcq';
+  question: string;
+  codeSnippet?: string;
+  options: string[];
+  correctIndex: number;
+}
+
+/** Tap the one buggy line. */
+export interface BugExercise extends ExerciseBase {
+  type: 'bug';
+  question: string;
+  lines: string[];
+  bugLine: number;
+}
+
+/** Tap chips into blanks. Blanks appear in `lines` as {{0}}, {{1}}, ... */
+export interface FillExercise extends ExerciseBase {
+  type: 'fill';
+  question: string;
+  lines: string[];
+  blanks: string[];
+  chips: string[];
+}
+
+/** Tap cells of the target signal to set each value to 0 or 1. */
+export interface WaveformExercise extends ExerciseBase {
+  type: 'waveform';
+  question: string;
+  clock: string[];
+  given: { name: string; values: number[] }[];
+  target: { name: string; answer: number[] };
+}
+
+export type Exercise = McqExercise | BugExercise | FillExercise | WaveformExercise;
+
+
 export interface QuizQuestion {
   id: string;
   topicId: string;

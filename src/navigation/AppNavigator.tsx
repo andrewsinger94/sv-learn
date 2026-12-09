@@ -9,7 +9,7 @@ import { colors } from '../theme/colors';
 import { HomeScreen } from '../screens/HomeScreen';
 import { CurriculumScreen } from '../screens/CurriculumScreen';
 import { LessonDetailScreen } from '../screens/LessonDetailScreen';
-import { QuizScreen } from '../screens/QuizScreen';
+import { PracticeScreen } from '../screens/PracticeScreen';
 import { ReferenceScreen } from '../screens/ReferenceScreen';
 import { BookmarksScreen } from '../screens/BookmarksScreen';
 
@@ -50,7 +50,7 @@ const MainTabs: React.FC = () => {
           let iconName: any = 'book';
           if (route.name === 'Home') iconName = focused ? 'home' : 'home-outline';
           else if (route.name === 'Curriculum') iconName = focused ? 'grid' : 'grid-outline';
-          else if (route.name === 'Quiz') iconName = focused ? 'help-circle' : 'help-circle-outline';
+          else if (route.name === 'Practice') iconName = focused ? 'barbell' : 'barbell-outline';
           else if (route.name === 'Reference') iconName = focused ? 'code-slash' : 'code-slash-outline';
           else if (route.name === 'Saved') iconName = focused ? 'bookmark' : 'bookmark-outline';
 
@@ -60,7 +60,7 @@ const MainTabs: React.FC = () => {
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Home', tabBarLabel: 'Home' }} />
       <Tab.Screen name="Curriculum" component={CurriculumScreen} options={{ title: 'Syllabus', tabBarLabel: 'Syllabus' }} />
-      <Tab.Screen name="Quiz" component={QuizScreen} options={{ title: 'Quiz', tabBarLabel: 'Quiz' }} />
+      <Tab.Screen name="Practice" component={PracticeScreen} options={{ title: 'Practice', tabBarLabel: 'Practice' }} />
       <Tab.Screen name="Reference" component={ReferenceScreen} options={{ title: 'Reference', tabBarLabel: 'Reference' }} />
       <Tab.Screen name="Saved" component={BookmarksScreen} options={{ title: 'Saved', tabBarLabel: 'Saved' }} />
     </Tab.Navigator>

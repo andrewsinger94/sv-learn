@@ -27,7 +27,7 @@
 │     Bottom Tab Navigator     │ │   Native Stack Navigator     │
 │ ├── Dashboard (Home)         │ │ └── LessonDetailScreen       │
 │ ├── Syllabus (Curriculum)    │ │                              │
-│ ├── Challenge (Quiz)         │ │                              │
+│ ├── Practice (Exercises)     │ │                              │
 │ ├── Reference (Cheat Sheet)  │ │                              │
 │ └── Bookmarks (Saved)        │ │                              │
 └──────────────┬───────────────┘ └──────────────┬───────────────┘
@@ -38,14 +38,16 @@
 │                   Component Layer                      │
 │ ├── SVCodeHighlighter (SystemVerilog Tokenizer & View) │
 │ ├── WaveformVisualizer (SVA Timing Diagram Grid)       │
-│ └── QuizCard (Interactive Challenge & Feedback)        │
+│ ├── QuizCard (Multiple-choice card)                    │
+│ └── ExerciseView (mcq / bug / fill / waveform)         │
 └──────────────────────────────┬─────────────────────────┘
                                ▼
 ┌────────────────────────────────────────────────────────┐
 │               Data & State Management                  │
 │ ├── ProgressContext (AsyncStorage Local Cache)         │
 │ ├── curriculum.ts (Modules, Lessons, Section Schema)   │
-│ ├── quizzes.ts (Questions, Options, Explanations)      │
+│ ├── quizzes.ts (Legacy questions, reused by exercises) │
+│ ├── exercises.ts (Practice exercise bank)              │
 │ └── references.ts (IEEE 1800 & UVM Reference Manual)   │
 └────────────────────────────────────────────────────────┘
 ```
@@ -72,16 +74,18 @@ src/
 ├── components/
 │   ├── SVCodeHighlighter.tsx    # Native tokenizer for SV keywords, types, $tasks, directives, strings, and comments
 │   ├── WaveformVisualizer.tsx   # Render engine for cycle-by-cycle SVA timing diagrams
-│   └── QuizCard.tsx             # Interactive question card with instant explanation callouts
+│   ├── QuizCard.tsx             # Interactive multiple-choice card with instant explanation callouts
+│   └── ExerciseView.tsx         # Renders any Exercise by type (mcq, bug, fill, waveform) and reports correctness
 ├── data/
 │   ├── curriculum.ts            # Syllabus content structured across 6 core engineering domains
-│   ├── quizzes.ts               # Standalone and topic-based challenge questions
+│   ├── quizzes.ts               # Legacy quiz questions (mapped into exercises.ts as mcq)
+│   ├── exercises.ts             # Practice exercise bank, keyed by moduleId
 │   └── references.ts            # Fast-lookup dictionary for datatypes, keywords, $tasks, and UVM macros
 ├── screens/
 │   ├── HomeScreen.tsx           # Dashboard with mastery %, daily streak, and resume next lesson card
 │   ├── CurriculumScreen.tsx     # Full syllabus browser with module categorization and completion status
 │   ├── LessonDetailScreen.tsx   # Rich lesson reader (sections, highlighted code, timing traces, takeaways, mini-quiz)
-│   ├── QuizScreen.tsx           # Multi-question challenge runner with score calculation and retry loop
+│   ├── PracticeScreen.tsx       # Module picker, 10-exercise sessions, score summary (saved as practice:<moduleId>)
 │   ├── ReferenceScreen.tsx      # Searchable, category-filtered SystemVerilog & UVM cheat sheet
 │   └── BookmarksScreen.tsx      # Bookmarked lessons and cheat sheet entries
 └── navigation/
@@ -136,8 +140,14 @@ timingDiagram: {
 }
 ```
 
-### C. Adding Quiz Questions
-Add entries to [`src/data/quizzes.ts`](src/data/quizzes.ts) ensuring `correctIndex` matches the 0-based index of `options`.
+### C. Adding Practice Exercises
+Add entries to the `authored` array in [`src/data/exercises.ts`](src/data/exercises.ts) using the factories `mcq`, `bug`, `fill`, `wave`. `moduleId` must match a module id in `curriculum.ts`. Ids must be unique.
+- `mcq`: `correctIndex` is the 0-based index into `options`.
+- `bug`: `lines` is the code, one string per line; `bugLine` is the 0-based index of the buggy line.
+- `fill`: blanks appear in `lines` as `{{0}}`, `{{1}}`, ...; `blanks[n]` is the correct chip text; `chips` includes the answers plus distractors (chip text must be unique).
+- `waveform`: `clock` holds column labels; `given` rows are fixed; `target.answer` is the 0/1 array the user must tap in.
+
+Every exercise needs an `explanation`. Verify SystemVerilog correctness carefully, including the explanation's claims.
 
 ### D. Adding Reference Items
 Add entries to [`src/data/references.ts`](src/data/references.ts) with one of the valid categories: `'Datatypes' | 'Keywords' | 'System Tasks' | 'Operators' | 'Directives' | 'UVM Macros'`.

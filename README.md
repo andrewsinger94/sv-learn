@@ -45,8 +45,9 @@ npx expo start
 ### 3. ⏱️ SVA Timing Diagram Visualizer
 - Visual cycle-by-cycle waveform traces illustrating antecedent/consequent assertion timing.
 
-### 4. 🧠 Interactive Challenge & Quiz Mode
-- Concept checks, bug hunting, and output prediction puzzles with instant explanations and score tracking.
+### 4. 🧠 Practice
+- Tap-only exercises (no typing): multiple choice, spot-the-bug, fill-the-blank, and waveform prediction, with instant explanations.
+- Pick a module or Mixed; sessions are 10 random exercises, with the last score saved per module.
 
 ### 5. 📖 Searchable Cheat Sheet & Reference
 - Quick reference dictionary for datatypes, keywords, system tasks, operators, and UVM macros.
@@ -71,16 +72,18 @@ sv-learn/
     ├── components/
     │   ├── SVCodeHighlighter.tsx  # SystemVerilog syntax highlighter
     │   ├── WaveformVisualizer.tsx # SVA timing diagram renderer
-    │   └── QuizCard.tsx           # Interactive quiz card component
+    │   ├── QuizCard.tsx           # Multiple-choice card
+    │   └── ExerciseView.tsx       # Renders mcq / bug / fill / waveform exercises
     ├── data/
     │   ├── curriculum.ts       # Comprehensive SV & UVM lessons
-    │   ├── quizzes.ts          # Interactive quiz questions & code puzzles
+    │   ├── quizzes.ts          # Legacy quiz questions
+    │   ├── exercises.ts        # Practice exercise bank
     │   └── references.ts       # IEEE 1800 & UVM cheat sheet dictionary
     ├── screens/
     │   ├── HomeScreen.tsx         # Dashboard with progress & next lesson recommendation
     │   ├── CurriculumScreen.tsx   # Complete syllabus index
     │   ├── LessonDetailScreen.tsx # Rich lesson viewer with code & concept checks
-    │   ├── QuizScreen.tsx         # Quiz challenge mode
+    │   ├── PracticeScreen.tsx     # Practice sessions
     │   ├── ReferenceScreen.tsx    # Filterable reference manual
     │   └── BookmarksScreen.tsx    # Saved lessons & cheat sheet entries
     └── navigation/
